@@ -14,6 +14,8 @@ import { buildResumeKey, deleteResumes, uploadResume } from "@/lib/hiring/resume
 import { JOB_ID_PATTERN, RESUME_MAX_BYTES, type Application } from "@/lib/hiring/types";
 import { parseApplicationFields, validateResume } from "@/lib/hiring/validation";
 import { absoluteUrl } from "@/lib/seo";
+import { recordConversion } from "@/lib/analytics/repository";
+import { parseAttribution } from "@/lib/analytics/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,15 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = RESUME_MAX_BYTES + 64 * 1024;
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+function safeJson(value: FormDataEntryValue | null): unknown {
+  if (typeof value !== "string" || value.length > 2000) return undefined;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+}
 
 export async function POST(req: NextRequest) {
   const limit = rateLimit(`hire-apply:${getClientIp(req.headers)}`, 5, 10 * 60 * 1000);
@@ -53,6 +64,7 @@ export async function POST(req: NextRequest) {
   }
 
   const fields = parseApplicationFields((key) => form.get(key));
+  const attribution = parseAttribution(safeJson(form.get("attribution")));
   if (!fields.ok) return bad(fields.error);
 
   const file = form.get("resume");
@@ -91,9 +103,11 @@ export async function POST(req: NextRequest) {
       resume: { key: uploadedKey, ...resume.value },
       notes: [],
       submittedAt: new Date().toISOString(),
+      ...(attribution && { attribution }),
     };
     await insertApplication(application);
     uploadedKey = null; // Saved — don't clean it up below.
+    await recordConversion("apply", `/hire/${job.slug}`, attribution);
 
     await sendEmails(application);
     return NextResponse.json({ success: true });

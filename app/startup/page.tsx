@@ -6,6 +6,7 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import Footer from "@/app/components/Footer";
+import { getAttribution } from "@/lib/analytics/client";
 
 const STAGE_OPTIONS = ["Idea / Pre-seed", "MVP / Seed", "Series A", "Series B+", "Bootstrapped"];
 
@@ -76,7 +77,7 @@ export default function StartupPage() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, type: "startup" }),
+        body: JSON.stringify({ ...form, type: "startup", attribution: getAttribution() }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {

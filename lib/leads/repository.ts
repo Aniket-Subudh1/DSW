@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Collection, Document, Filter } from "mongodb";
 import getMongoClient from "@/lib/mongodb";
+import type { Attribution } from "@/lib/analytics/types";
 import {
   LEAD_STATUSES,
   LEAD_TYPES,
@@ -30,6 +31,7 @@ export interface LeadDocument {
   submittedAt: string;
   updatedAt?: string;
   lastContactedAt?: string;
+  attribution?: Attribution;
 }
 
 const COLLECTION = "submissions";
@@ -78,6 +80,7 @@ function toLead(doc: LeadDocument): Lead {
     submittedAt: doc.submittedAt,
     ...(doc.updatedAt && { updatedAt: doc.updatedAt }),
     ...(doc.lastContactedAt && { lastContactedAt: doc.lastContactedAt }),
+    ...(doc.attribution && { attribution: doc.attribution }),
   };
 }
 

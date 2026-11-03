@@ -10,6 +10,7 @@ import {
   RESUME_EXTENSIONS,
   RESUME_MAX_BYTES,
 } from "@/lib/hiring/types";
+import { getAttribution } from "@/lib/analytics/client";
 
 const mono = { fontFamily: "var(--font-geist-mono)" };
 const display = { fontFamily: "var(--font-museo-moderno)" };
@@ -104,6 +105,8 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
     body.set("jobId", jobId);
     for (const [key, value] of Object.entries(form)) body.set(key, value);
     body.set("resume", resume);
+    const attribution = getAttribution();
+    if (attribution) body.set("attribution", JSON.stringify(attribution));
 
     try {
       const res = await fetch("/api/hire/apply", { method: "POST", body });

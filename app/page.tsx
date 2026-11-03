@@ -39,14 +39,30 @@ export default function Home() {
         className="pointer-events-none fixed inset-0 z-[9998] bg-repeat opacity-[0.04]"
         style={{ backgroundImage: "url('/assets/noise.png')", backgroundSize: "200px 200px" }}
       />
-      <Hero />
+      {/* data-section markers feed the analytics drop-off chart. `display: contents`
+          wrappers add no box, so layout and scroll animations are unaffected. */}
+      <div data-section="hero" style={{ display: 'contents' }}>
+        <Hero />
+      </div>
       <ScrollRibbon />
-      <ContentSection />
-      <DroneSpotlight />
-      <CraftReveal />
-      <CTASection />
-      <TechStack />
-      <Footer />
+      <div data-section="content" style={{ display: 'contents' }}>
+        <ContentSection />
+      </div>
+      <div data-section="drone" style={{ display: 'contents' }}>
+        <DroneSpotlight />
+      </div>
+      <div data-section="craft" style={{ display: 'contents' }}>
+        <CraftReveal />
+      </div>
+      <div data-section="cta" style={{ display: 'contents' }}>
+        <CTASection />
+      </div>
+      <div data-section="techstack" style={{ display: 'contents' }}>
+        <TechStack />
+      </div>
+      <div data-section="footer" style={{ display: 'contents' }}>
+        <Footer />
+      </div>
     </main>
   );
 }

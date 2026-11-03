@@ -16,7 +16,13 @@ import {
 import { adminFetch, useAdminQuery } from "../../../_lib/api";
 import { formatDateTime, timeAgo } from "../../../_lib/format";
 import { LeadAvatar } from "../../../_components/LeadCard";
-import { ActionLink, CopyButton, DetailRow, NotesPanel } from "../../../_components/detail";
+import {
+  ActionLink,
+  CopyButton,
+  DetailRow,
+  NotesPanel,
+  SourceDetailRow,
+} from "../../../_components/detail";
 import {
   Button,
   ConfirmDialog,
@@ -183,6 +189,7 @@ function LeadDetail({ lead, onChange }: { lead: Lead; onChange: (lead: Lead) => 
               </DetailRow>
             )}
             <DetailRow label="Submitted">{formatDateTime(lead.submittedAt)}</DetailRow>
+            <SourceDetailRow attribution={lead.attribution} />
             {lead.lastContactedAt && (
               <DetailRow label="Last contacted">{formatDateTime(lead.lastContactedAt)}</DetailRow>
             )}

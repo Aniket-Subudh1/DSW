@@ -33,11 +33,15 @@ const SECTIONS = [
     body: [
       {
         heading: "Information you provide",
-        text: "We may collect your name, email address, phone number, company details, and any content you submit through forms, messages, or project communication.",
+        text: "We may collect your name, email address, phone number, company details, and any content you submit through forms, messages, or project communication. If you apply for a role, we also collect your resume and the details in your application.",
       },
       {
         heading: "Automatically collected information",
         text: "When you use our website, we may collect technical information such as IP address, device information, browser type, pages viewed, and timestamps.",
+      },
+      {
+        heading: "Website analytics",
+        text: "We run our own privacy-friendly analytics to understand how visitors find and use our website: the referring site or campaign, pages viewed, how far pages are scrolled, time spent, and which contact buttons are clicked. It uses no cookies and no advertising trackers. Your IP address is used only to compute an anonymous identifier that changes every day and is never stored. Analytics data is kept for about 13 months. If your browser sends a Do Not Track or Global Privacy Control signal, we do not record analytics for your visit.",
       },
       {
         heading: "Usage logs",

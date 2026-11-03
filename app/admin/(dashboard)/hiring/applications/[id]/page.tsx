@@ -28,7 +28,13 @@ import { normalisePhone, safeHttpUrl } from "@/lib/leads/types";
 import { adminFetch, useAdminQuery } from "../../../../_lib/api";
 import { formatDateTime, timeAgo } from "../../../../_lib/format";
 import { LeadAvatar } from "../../../../_components/LeadCard";
-import { ActionLink, CopyButton, DetailRow, NotesPanel } from "../../../../_components/detail";
+import {
+  ActionLink,
+  CopyButton,
+  DetailRow,
+  NotesPanel,
+  SourceDetailRow,
+} from "../../../../_components/detail";
 import {
   APPLICATION_STATUS_DOT,
   ApplicationStatusBadge,
@@ -304,6 +310,7 @@ function ApplicationDetail({
               </DetailRow>
             )}
             <DetailRow label="Applied">{formatDateTime(a.submittedAt)}</DetailRow>
+            <SourceDetailRow attribution={a.attribution} />
             <DetailRow label="Application ID">
               <span className={cn(fontMono, "text-xs break-all text-white/60")}>{a.id}</span>
             </DetailRow>

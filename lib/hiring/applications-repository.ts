@@ -59,6 +59,7 @@ function toApplication(doc: ApplicationDocument): Application {
     notes: Array.isArray(doc.notes) ? doc.notes : [],
     submittedAt: doc.submittedAt,
     ...(doc.updatedAt && { updatedAt: doc.updatedAt }),
+    ...(doc.attribution && { attribution: doc.attribution }),
   };
 }
 

@@ -1,3 +1,5 @@
+import type { Attribution } from "@/lib/analytics/types";
+
 /**
  * Lead types and pure helpers shared by the admin API and the admin UI.
  * Must stay free of server-only imports so client components can use it.
@@ -64,6 +66,8 @@ export interface Lead {
   submittedAt: string;
   updatedAt?: string;
   lastContactedAt?: string;
+  /** Where the visitor came from (absent for older leads or Do-Not-Track visitors). */
+  attribution?: Attribution;
 }
 
 export interface LeadListResponse {

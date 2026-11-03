@@ -2,6 +2,7 @@
  * Hiring types and pure helpers shared by the public site, the admin API and
  * the admin UI. Must stay free of server-only imports.
  */
+import type { Attribution } from "@/lib/analytics/types";
 import type { LeadNote } from "@/lib/leads/types";
 
 export type { LeadNote as ApplicationNote };
@@ -159,6 +160,8 @@ export interface Application {
   notes: LeadNote[];
   submittedAt: string;
   updatedAt?: string;
+  /** Where the candidate came from (absent for Do-Not-Track visitors). */
+  attribution?: Attribution;
 }
 
 export interface ApplicationListResponse {

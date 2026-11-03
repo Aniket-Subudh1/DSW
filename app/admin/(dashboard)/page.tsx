@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Briefcase, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, BarChart3, Briefcase, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   LEAD_STATUSES,
@@ -11,7 +11,9 @@ import {
   type LeadStats,
 } from "@/lib/leads/types";
 import type { HiringStats } from "@/lib/hiring/types";
+import { CHANNEL_LABELS, type AnalyticsSummary } from "@/lib/analytics/types";
 import { useAdminQuery } from "../_lib/api";
+import { formatDuration } from "../_lib/format";
 import { LeadCard } from "../_components/LeadCard";
 import TrendChart from "../_components/TrendChart";
 import {
@@ -110,6 +112,7 @@ export default function OverviewPage() {
             </Card>
           </div>
 
+          <TrafficCard />
           {data.hiring && <HiringCard stats={data.hiring} />}
 
           <section>
@@ -138,6 +141,58 @@ export default function OverviewPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function TrafficCard() {
+  const tz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
+  const { data } = useAdminQuery<AnalyticsSummary>(
+    `/api/admin/analytics?range=7d${tz ? `&tz=${encodeURIComponent(tz)}` : ""}`
+  );
+  if (!data) return null;
+  const top = data.sources[0];
+  const items = [
+    { label: "Visitors · 7 days", value: data.kpis.visitors.toLocaleString("en-IN") },
+    {
+      label: "Top source",
+      value: top ? top.source : "—",
+      sub:
+        top && top.source !== CHANNEL_LABELS[top.channel] ? CHANNEL_LABELS[top.channel] : undefined,
+    },
+    { label: "CTA clicks", value: data.kpis.ctaClicks.toLocaleString("en-IN") },
+    { label: "Avg. time on page", value: formatDuration(data.kpis.avgEngagedMs) },
+  ];
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between">
+        <Eyebrow className="flex items-center gap-2">
+          <BarChart3 className="size-3.5" aria-hidden /> Website traffic
+        </Eyebrow>
+        <Link
+          href="/admin/analytics"
+          className={cn(fontMono, "text-[11px] text-white/40 hover:text-white")}
+        >
+          Full analytics →
+        </Link>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            href="/admin/analytics"
+            className="min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+          >
+            <p className={cn(fontMono, "text-[10px] tracking-[0.15em] text-white/40 uppercase")}>
+              {item.label}
+            </p>
+            <p className={cn(fontDisplay, "mt-1 truncate text-2xl font-bold tabular-nums")}>
+              {item.value}
+            </p>
+            {item.sub && <p className={cn(fontMono, "text-[10px] text-white/35")}>{item.sub}</p>}
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 

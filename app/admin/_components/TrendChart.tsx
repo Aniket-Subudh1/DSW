@@ -9,7 +9,14 @@ import { fontMono } from "./ui";
  * Single-series daily bar chart. No legend (the card title names the series);
  * hover/focus/tap reveals the exact value. A screen-reader table mirrors the data.
  */
-export default function TrendChart({ data }: { data: { date: string; count: number }[] }) {
+export default function TrendChart({
+  data,
+  unit = "lead",
+}: {
+  data: { date: string; count: number }[];
+  /** Singular noun for the tooltip, e.g. "lead" or "visitor". */
+  unit?: string;
+}) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(1, ...data.map((d) => d.count));
   const activePoint = active !== null ? data[active] : null;
@@ -27,7 +34,7 @@ export default function TrendChart({ data }: { data: { date: string; count: numb
           aria-hidden
         >
           {activePoint
-            ? `${formatShortDate(activePoint.date)} · ${activePoint.count} lead${activePoint.count === 1 ? "" : "s"}`
+            ? `${formatShortDate(activePoint.date)} · ${activePoint.count} ${unit}${activePoint.count === 1 ? "" : "s"}`
             : " "}
         </div>
 
@@ -67,11 +74,11 @@ export default function TrendChart({ data }: { data: { date: string; count: numb
       </div>
 
       <table className="sr-only">
-        <caption>Leads per day, last 30 days</caption>
+        <caption>{`${unit[0].toUpperCase()}${unit.slice(1)}s per day`}</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
-            <th scope="col">Leads</th>
+            <th scope="col">{`${unit[0].toUpperCase()}${unit.slice(1)}s`}</th>
           </tr>
         </thead>
         <tbody>

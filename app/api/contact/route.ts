@@ -3,6 +3,8 @@ import getMongoClient from "@/lib/mongodb";
 import { getClientIp, rateLimit } from "@/lib/admin/rate-limit";
 import { safeHttpUrl } from "@/lib/leads/types";
 import { absoluteUrl } from "@/lib/seo";
+import { recordConversion } from "@/lib/analytics/repository";
+import { parseAttribution } from "@/lib/analytics/validation";
 import { emailButton, emailLayout, emailTableRows, getMailConfig, headerSafe } from "@/lib/email";
 
 function sanitize(val: unknown): string {
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
     const stage = sanitize(body.stage);
     const linkedin = safeHttpUrl(sanitize(body.linkedin)) ?? "";
     const message = sanitize(body.message);
+    const attribution = parseAttribution(body.attribution);
 
     if (!name || !email || !company || !role) {
       return NextResponse.json(
@@ -72,10 +75,16 @@ export async function POST(req: NextRequest) {
       ...(message && { message }),
       notes: [],
       submittedAt: new Date().toISOString(),
+      ...(attribution && { attribution }),
     };
 
     const client = await getMongoClient();
     await client.db().collection("submissions").insertOne(submission);
+    await recordConversion(
+      "lead",
+      submission.type === "startup" ? "/startup" : "/contact",
+      attribution
+    );
 
     const mail = getMailConfig();
     if (mail) {

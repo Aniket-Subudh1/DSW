@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, Copy, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CHANNEL_LABELS, type Attribution } from "@/lib/analytics/types";
 import { NOTE_MAX_LENGTH, type LeadNote } from "@/lib/leads/types";
 import { adminFetch } from "../_lib/api";
 import { formatDateTime, timeAgo } from "../_lib/format";
@@ -229,5 +230,24 @@ export function NotesPanel<T>({
         onCancel={() => setPendingRemoveId(null)}
       />
     </Card>
+  );
+}
+
+/** "Came from" row for leads and applications that carry analytics attribution. */
+export function SourceDetailRow({ attribution }: { attribution?: Attribution }) {
+  if (!attribution) return null;
+  const campaign = [attribution.utmCampaign, attribution.utmMedium].filter(Boolean).join(" · ");
+  return (
+    <DetailRow label="Came from">
+      <span className="font-semibold">{attribution.source}</span>{" "}
+      <span className={cn(fontMono, "text-[11px] text-white/45")}>
+        {CHANNEL_LABELS[attribution.channel] ?? attribution.channel}
+      </span>
+      <span className="mt-0.5 block text-xs text-white/45">
+        Landed on {attribution.landingPage}
+        {attribution.referrerHost && ` · via ${attribution.referrerHost}`}
+        {campaign && ` · ${campaign}`}
+      </span>
+    </DetailRow>
   );
 }

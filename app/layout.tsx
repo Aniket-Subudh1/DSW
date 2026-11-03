@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
 import { absoluteUrl, getBaseUrl, SITE_CONFIG } from "@/lib/seo";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import Tracker from "@/app/components/analytics/Tracker";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -126,6 +127,7 @@ export default function RootLayout({
         />
         <Analytics />
         <SpeedInsights />
+        <Tracker />
         {children}
       </body>
     </html>

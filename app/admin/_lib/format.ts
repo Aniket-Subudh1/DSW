@@ -55,3 +55,12 @@ export function initials(name: string): string {
   const letters = (parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "");
   return letters.toUpperCase() || "?";
 }
+
+/** Compact duration, e.g. "45s", "2m 05s", "1h 3m". */
+export function formatDuration(ms: number): string {
+  if (!ms) return "—";
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  return m < 60 ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${Math.floor(m / 60)}h ${m % 60}m`;
+}
