@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="robots" content="noindex" />
+    <title>Offline | Devsomeware Leads</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        color: #fff;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      img {
+        width: 48px;
+        height: 48px;
+        opacity: 0.9;
+      }
+      p.eyebrow {
+        margin: 24px 0 0;
+        font:
+          10px ui-monospace,
+          monospace;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+      }
+      h1 {
+        margin: 8px 0 0;
+        font-size: 24px;
+      }
+      p.body {
+        margin: 8px 0 24px;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 14px;
+        max-width: 320px;
+      }
+      button {
+        background: #fff;
+        color: #000;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/admin-icons/icon-192.png" alt="" />
+      <p class="eyebrow">Devsomeware Leads</p>
+      <h1>You're offline</h1>
+      <p class="body">Leads load live from the server. Reconnect to the internet and try again.</p>
+      <button type="button" onclick="location.reload()">Retry</button>
+    </main>
+  </body>
+</html>

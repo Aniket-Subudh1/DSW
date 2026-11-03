@@ -17,6 +17,8 @@ interface FormState {
   stage: string;
   role: string;
   linkedin: string;
+  /** Honeypot — left empty by humans, filled by bots. */
+  website: string;
 }
 
 export default function StartupPage() {
@@ -28,6 +30,7 @@ export default function StartupPage() {
     stage: "",
     role: "",
     linkedin: "",
+    website: "",
   });
 
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -261,6 +264,19 @@ export default function StartupPage() {
               className="w-full max-w-xl mx-auto lg:mx-0 space-y-5"
               noValidate
             >
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label>
+                  Website
+                  <input
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={handleChange}
+                  />
+                </label>
+              </div>
               <h2
                 className="text-2xl font-bold mb-1"
                 style={{ fontFamily: "var(--font-museo-moderno)" }}

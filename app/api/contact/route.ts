@@ -1,15 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import clientPromise from "@/lib/mongodb";
+import { getClientIp, rateLimit } from "@/lib/admin/rate-limit";
+import { safeHttpUrl } from "@/lib/leads/types";
+import { absoluteUrl } from "@/lib/seo";
 
 function sanitize(val: unknown): string {
   if (typeof val !== "string") return "";
   return val.trim().slice(0, 1000).replace(/[<>]/g, "");
 }
 
+function escapeHtml(val: string): string {
+  return val
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const limit = rateLimit(`contact:${getClientIp(req.headers)}`, 5, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many submissions. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      const parsed: unknown = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+
+    // Honeypot: real users never see or fill this field. Pretend success for bots.
+    if (typeof body.website === "string" && body.website.trim() !== "") {
+      return NextResponse.json({ success: true });
+    }
 
     const name = sanitize(body.name);
     const email = sanitize(body.email);
@@ -19,7 +51,7 @@ export async function POST(req: NextRequest) {
     const phone = sanitize(body.phone);
     const revenue = sanitize(body.revenue);
     const stage = sanitize(body.stage);
-    const linkedin = sanitize(body.linkedin);
+    const linkedin = safeHttpUrl(sanitize(body.linkedin)) ?? "";
     const message = sanitize(body.message);
 
     if (!name || !email || !company || !role) {
@@ -36,7 +68,8 @@ export async function POST(req: NextRequest) {
 
     const submission = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      type: type || "enterprise",
+      type: type === "startup" ? "startup" : "enterprise",
+      status: "new",
       name,
       email,
       company,
@@ -46,6 +79,7 @@ export async function POST(req: NextRequest) {
       ...(stage && { stage }),
       ...(linkedin && { linkedin }),
       ...(message && { message }),
+      notes: [],
       submittedAt: new Date().toISOString(),
     };
 
@@ -83,10 +117,12 @@ export async function POST(req: NextRequest) {
       const tableRows = rows
         .map(
           ([k, v]) =>
-            `<tr><td style="padding:6px 12px;font-weight:600;color:#aaa;white-space:nowrap;border-bottom:1px solid #222;">${k}</td>` +
-            `<td style="padding:6px 12px;color:#fff;border-bottom:1px solid #222;">${v}</td></tr>`
+            `<tr><td style="padding:6px 12px;font-weight:600;color:#aaa;white-space:nowrap;border-bottom:1px solid #222;">${escapeHtml(k)}</td>` +
+            `<td style="padding:6px 12px;color:#fff;border-bottom:1px solid #222;">${escapeHtml(v)}</td></tr>`
         )
         .join("");
+
+      const dashboardLink = ` <a href="${escapeHtml(absoluteUrl(`/admin/leads/${submission.id}`))}" style="display:inline-block;margin-left:8px;padding:10px 20px;border:1px solid #333;color:#fff;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;">Open in dashboard</a>`;
 
       const html = `
 <!DOCTYPE html>
@@ -103,7 +139,7 @@ export async function POST(req: NextRequest) {
       </table>
     </div>
     <div style="padding:16px 28px;border-top:1px solid #222;">
-      <a href="mailto:${email}" style="display:inline-block;padding:10px 20px;background:#fff;color:#000;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;">Reply to ${name}</a>
+      <a href="mailto:${encodeURIComponent(email)}" style="display:inline-block;padding:10px 20px;background:#fff;color:#000;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;">Reply to ${escapeHtml(name)}</a>${dashboardLink}
     </div>
   </div>
 </body>
@@ -113,7 +149,7 @@ export async function POST(req: NextRequest) {
         from: `"Devsomeware Contact" <${smtpUser}>`,
         to: notifyTo,
         replyTo: email,
-        subject: `[DSW] New enquiry from ${name} — ${company}`,
+        subject: `[DSW] New enquiry from ${name} — ${company}`.replace(/[\r\n]+/g, " "),
         html,
       });
     }

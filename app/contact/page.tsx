@@ -22,6 +22,8 @@ interface FormState {
   revenue: string;
   role: string;
   linkedin: string;
+  /** Honeypot — left empty by humans, filled by bots. */
+  website: string;
   message: string;
 }
 
@@ -33,6 +35,7 @@ export default function ContactPage() {
     revenue: "",
     role: "",
     linkedin: "",
+    website: "",
     message: "",
   });
 
@@ -263,6 +266,19 @@ export default function ContactPage() {
               className="w-full max-w-xl mx-auto lg:mx-0 space-y-5"
               noValidate
             >
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label>
+                  Website
+                  <input
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={handleChange}
+                  />
+                </label>
+              </div>
               <h2
                 className="text-2xl font-bold mb-1"
                 style={{ fontFamily: "var(--font-museo-moderno)" }}
