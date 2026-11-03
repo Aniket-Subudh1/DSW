@@ -85,8 +85,7 @@ export default function EditJobPage() {
               </a>
             )}
           </div>
-          {/* key: re-initialise the form when a save returns a new version */}
-          <JobForm key={data.job.updatedAt} job={data.job} onSaved={(job) => setData({ job })} />
+          <JobForm key={data.job.id} job={data.job} onSaved={(job) => setData({ job })} />
           <JobApplicants jobId={data.job.id} />
         </>
       )}

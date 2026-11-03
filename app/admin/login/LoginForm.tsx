@@ -69,9 +69,9 @@ export default function LoginForm() {
           <p className={cn(fontMono, "mt-6 text-[10px] tracking-[0.25em] text-white/40 uppercase")}>
             Devsomeware
           </p>
-          <h1 className={cn(fontDisplay, "mt-2 text-3xl font-bold")}>Leads Dashboard</h1>
+          <h1 className={cn(fontDisplay, "mt-2 text-3xl font-bold")}>Admin Dashboard</h1>
           <p className={cn(fontSans, "mt-2 text-sm text-white/45")}>
-            Sign in to manage your enquiries.
+            Sign in to manage leads and hiring.
           </p>
         </div>
 

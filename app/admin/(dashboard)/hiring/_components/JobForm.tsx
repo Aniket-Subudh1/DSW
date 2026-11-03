@@ -66,8 +66,19 @@ export default function JobForm({ job, onSaved }: { job?: Job; onSaved: (job: Jo
   const [error, setError] = useState("");
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
-  const set = <K extends keyof JobInput>(key: K, value: JobInput[K]) =>
+  // When a save returns a newer version, show the server's cleaned values
+  // (trimmed text, empty bullets removed) without remounting the form, so the
+  // "Saved." confirmation survives.
+  const [syncedVersion, setSyncedVersion] = useState(job?.updatedAt);
+  if (job && job.updatedAt !== syncedVersion) {
+    setSyncedVersion(job.updatedAt);
+    setForm(toInput(job));
+  }
+
+  const set = <K extends keyof JobInput>(key: K, value: JobInput[K]) => {
+    setSavedAt(null);
     setForm((f) => ({ ...f, [key]: value }));
+  };
 
   function validate(): string | null {
     if (!form.title.trim()) return "Job title is required.";

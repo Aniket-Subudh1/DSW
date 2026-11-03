@@ -136,9 +136,8 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
           Application sent!
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-white/55" style={sans}>
-          Thanks for applying for <span className="text-white">{jobTitle}</span>. We&apos;ve sent a
-          confirmation to <span className="text-white">{form.email}</span> and will reach out if
-          there&apos;s a fit.
+          Thanks for applying for <span className="text-white">{jobTitle}</span>. We&apos;ll be in
+          touch at <span className="text-white">{form.email}</span> if there&apos;s a fit.
         </p>
         <Link
           href="/hire"
@@ -298,7 +297,10 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
               e.preventDefault();
               setDragging(true);
             }}
-            onDragLeave={() => setDragging(false)}
+            onDragLeave={(e) => {
+              // Ignore leave events fired when moving onto the zone's own icon/text.
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+            }}
             onDrop={onDrop}
             className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-7 text-center transition-colors ${
               dragging

@@ -144,9 +144,17 @@ export default function OverviewPage() {
 function HiringCard({ stats }: { stats: HiringStats }) {
   const items = [
     { label: "Open roles", value: stats.openJobs, href: "/admin/hiring" },
-    { label: "To review", value: stats.newApplications, href: "/admin/hiring/applications?status=new" },
+    {
+      label: "To review",
+      value: stats.newApplications,
+      href: "/admin/hiring/applications?status=new",
+    },
     { label: "Last 7 days", value: stats.applicationsThisWeek, href: "/admin/hiring/applications" },
-    { label: "All applications", value: stats.totalApplications, href: "/admin/hiring/applications" },
+    {
+      label: "All applications",
+      value: stats.totalApplications,
+      href: "/admin/hiring/applications",
+    },
   ];
   return (
     <Card className="p-5">
@@ -154,7 +162,10 @@ function HiringCard({ stats }: { stats: HiringStats }) {
         <Eyebrow className="flex items-center gap-2">
           <Briefcase className="size-3.5" aria-hidden /> Hiring
         </Eyebrow>
-        <Link href="/admin/hiring" className={cn(fontMono, "text-[11px] text-white/40 hover:text-white")}>
+        <Link
+          href="/admin/hiring"
+          className={cn(fontMono, "text-[11px] text-white/40 hover:text-white")}
+        >
           Manage →
         </Link>
       </div>

@@ -101,13 +101,19 @@ export async function POST(req: NextRequest) {
           emailButton(absoluteUrl(`/admin/leads/${submission.id}`), "Open in dashboard", false),
       });
 
-      await mail.transporter.sendMail({
-        from: `"Devsomeware Contact" <${mail.from}>`,
-        to: mail.notifyTo,
-        replyTo: email,
-        subject: headerSafe(`[DSW] New enquiry from ${name} — ${company}`),
-        html,
-      });
+      // The lead is already saved; a failed notification must not tell the visitor
+      // their submission failed (they'd retry and create duplicates).
+      try {
+        await mail.transporter.sendMail({
+          from: `"Devsomeware Contact" <${mail.from}>`,
+          to: mail.notifyTo,
+          replyTo: email,
+          subject: headerSafe(`[DSW] New enquiry from ${name} — ${company}`),
+          html,
+        });
+      } catch (err) {
+        console.error("[contact/route] email failed (lead was saved):", submission.id, err);
+      }
     }
     return NextResponse.json({ success: true });
   } catch (err) {
