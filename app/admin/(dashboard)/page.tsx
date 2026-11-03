@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, Briefcase, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   LEAD_STATUSES,
@@ -10,6 +10,7 @@ import {
   TYPE_LABELS,
   type LeadStats,
 } from "@/lib/leads/types";
+import type { HiringStats } from "@/lib/hiring/types";
 import { useAdminQuery } from "../_lib/api";
 import { LeadCard } from "../_components/LeadCard";
 import TrendChart from "../_components/TrendChart";
@@ -31,7 +32,9 @@ function statsUrl() {
 }
 
 export default function OverviewPage() {
-  const { data, error, loading, reload } = useAdminQuery<LeadStats>(statsUrl());
+  const { data, error, loading, reload } = useAdminQuery<
+    LeadStats & { hiring: HiringStats | null }
+  >(statsUrl());
 
   return (
     <div className="space-y-6">
@@ -107,6 +110,8 @@ export default function OverviewPage() {
             </Card>
           </div>
 
+          {data.hiring && <HiringCard stats={data.hiring} />}
+
           <section>
             <div className="mb-3 flex items-center justify-between">
               <Eyebrow>Latest enquiries</Eyebrow>
@@ -133,6 +138,43 @@ export default function OverviewPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function HiringCard({ stats }: { stats: HiringStats }) {
+  const items = [
+    { label: "Open roles", value: stats.openJobs, href: "/admin/hiring" },
+    { label: "To review", value: stats.newApplications, href: "/admin/hiring/applications?status=new" },
+    { label: "Last 7 days", value: stats.applicationsThisWeek, href: "/admin/hiring/applications" },
+    { label: "All applications", value: stats.totalApplications, href: "/admin/hiring/applications" },
+  ];
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between">
+        <Eyebrow className="flex items-center gap-2">
+          <Briefcase className="size-3.5" aria-hidden /> Hiring
+        </Eyebrow>
+        <Link href="/admin/hiring" className={cn(fontMono, "text-[11px] text-white/40 hover:text-white")}>
+          Manage →
+        </Link>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+          >
+            <p className={cn(fontMono, "text-[10px] tracking-[0.15em] text-white/40 uppercase")}>
+              {item.label}
+            </p>
+            <p className={cn(fontDisplay, "mt-1 text-2xl font-bold tabular-nums")}>
+              {item.value.toLocaleString("en-IN")}
+            </p>
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 

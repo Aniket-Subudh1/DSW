@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
   { label: "About Us", href: "/about" },
+  { label: "Hiring", href: "/hire" },
   { label: "Contact Us", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },

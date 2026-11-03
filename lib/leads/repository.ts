@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Collection, Document, Filter } from "mongodb";
-import clientPromise from "@/lib/mongodb";
+import getMongoClient from "@/lib/mongodb";
 import {
   LEAD_STATUSES,
   LEAD_TYPES,
@@ -38,7 +38,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 let indexesReady: Promise<void> | null = null;
 
 async function getCollection(): Promise<Collection<LeadDocument>> {
-  const client = await clientPromise;
+  const client = await getMongoClient();
   const collection = client.db().collection<LeadDocument>(COLLECTION);
 
   if (!indexesReady) {

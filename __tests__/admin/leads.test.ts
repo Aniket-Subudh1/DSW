@@ -16,7 +16,7 @@ describe("parseLeadQuery", () => {
       to: undefined,
       sort: "newest",
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
     });
   });
 
@@ -61,7 +61,7 @@ describe("parseLeadQuery", () => {
     expect(q.revenue).toBeUndefined();
     expect(q.from).toBeUndefined();
     expect(q.page).toBe(1);
-    expect(q.pageSize).toBe(20);
+    expect(q.pageSize).toBe(10);
   });
 
   it("normalises dates to ISO and caps search length", () => {

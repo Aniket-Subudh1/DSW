@@ -27,6 +27,7 @@ const navLinks = [
   { name: "Products", href: "/product" },
   { name: "Services", href: "/services" },
   { name: "About", href: "/about" },
+  { name: "Hiring", href: "/hire" },
   { name: "Contact", href: "/contact" },
 ];
 

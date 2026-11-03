@@ -4,6 +4,12 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref 
 import { AlertCircle, ChevronDown, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS, TYPE_LABELS, type LeadStatus, type LeadType } from "@/lib/leads/types";
+import {
+  APPLICATION_STATUS_LABELS,
+  JOB_STATUS_LABELS,
+  type ApplicationStatus,
+  type JobStatus,
+} from "@/lib/hiring/types";
 
 /** Keeps a ref pointing at the latest value, so effects can read it without re-running. */
 function useLatest<T>(value: T) {
@@ -120,6 +126,91 @@ export function TypeBadge({ type }: { type: LeadType }) {
     >
       {TYPE_LABELS[type]}
     </span>
+  );
+}
+
+const BADGE_BASE =
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] tracking-wide whitespace-nowrap";
+
+const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, string> = {
+  new: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+  screening: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  interview: "border-violet-400/30 bg-violet-400/10 text-violet-300",
+  offer: "border-indigo-400/30 bg-indigo-400/10 text-indigo-300",
+  hired: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+  rejected: "border-white/15 bg-white/[0.04] text-white/45",
+};
+
+export const APPLICATION_STATUS_DOT: Record<ApplicationStatus, string> = {
+  new: "bg-sky-400",
+  screening: "bg-amber-400",
+  interview: "bg-violet-400",
+  offer: "bg-indigo-400",
+  hired: "bg-emerald-400",
+  rejected: "bg-white/30",
+};
+
+export function ApplicationStatusBadge({
+  status,
+  className,
+}: {
+  status: ApplicationStatus;
+  className?: string;
+}) {
+  return (
+    <span className={cn(fontMono, BADGE_BASE, APPLICATION_STATUS_STYLES[status], className)}>
+      <span className={cn("size-1.5 rounded-full", APPLICATION_STATUS_DOT[status])} aria-hidden />
+      {APPLICATION_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+const JOB_STATUS_STYLES: Record<JobStatus, string> = {
+  open: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+  draft: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  closed: "border-white/15 bg-white/[0.04] text-white/45",
+};
+
+const JOB_STATUS_DOT: Record<JobStatus, string> = {
+  open: "bg-emerald-400",
+  draft: "bg-amber-400",
+  closed: "bg-white/30",
+};
+
+export function JobStatusBadge({ status, className }: { status: JobStatus; className?: string }) {
+  return (
+    <span className={cn(fontMono, BADGE_BASE, JOB_STATUS_STYLES[status], className)}>
+      <span className={cn("size-1.5 rounded-full", JOB_STATUS_DOT[status])} aria-hidden />
+      {JOB_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+/** Pill-style filter toggle used above admin lists. */
+export function FilterChip({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        fontMono,
+        "shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] tracking-wide transition-colors",
+        active
+          ? "border-white bg-white text-black"
+          : "border-white/10 bg-white/[0.03] text-white/55 hover:border-white/20 hover:text-white"
+      )}
+    >
+      {label}
+    </button>
   );
 }
 

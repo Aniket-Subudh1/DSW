@@ -1,7 +1,8 @@
+import { csvCell, toCsv, type CsvColumn } from "@/lib/csv";
 import type { LeadQuery } from "./repository";
 import { isLeadStatus, isLeadType, type Lead, REVENUE_OPTIONS, STAGE_OPTIONS } from "./types";
 
-export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 100;
 const MAX_SEARCH_LENGTH = 100;
 
@@ -40,7 +41,7 @@ export function parseLeadQuery(params: URLSearchParams): LeadQuery {
   };
 }
 
-const CSV_COLUMNS: { header: string; value: (lead: Lead) => string }[] = [
+const CSV_COLUMNS: CsvColumn<Lead>[] = [
   { header: "ID", value: (l) => l.id },
   { header: "Submitted At", value: (l) => l.submittedAt },
   { header: "Type", value: (l) => l.type },
@@ -58,20 +59,8 @@ const CSV_COLUMNS: { header: string; value: (lead: Lead) => string }[] = [
   { header: "Notes", value: (l) => l.notes.map((n) => `[${n.createdAt}] ${n.text}`).join("\n") },
 ];
 
-/**
- * Escapes a CSV cell. Values starting with formula characters are prefixed with
- * a single quote so spreadsheet apps don't execute them (CSV injection).
- */
-export function csvCell(raw: string): string {
-  const value = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
+export { csvCell };
 
 export function leadsToCsv(leads: Lead[]): string {
-  const lines = [CSV_COLUMNS.map((c) => csvCell(c.header)).join(",")];
-  for (const lead of leads) {
-    lines.push(CSV_COLUMNS.map((c) => csvCell(c.value(lead))).join(","));
-  }
-  // BOM so Excel detects UTF-8 correctly.
-  return "﻿" + lines.join("\r\n");
+  return toCsv(CSV_COLUMNS, leads);
 }

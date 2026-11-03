@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, Copy, Linkedin, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Check, Linkedin, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   LEAD_STATUSES,
-  NOTE_MAX_LENGTH,
   normalisePhone,
   safeHttpUrl,
   STATUS_LABELS,
@@ -17,6 +16,7 @@ import {
 import { adminFetch, useAdminQuery } from "../../../_lib/api";
 import { formatDateTime, timeAgo } from "../../../_lib/format";
 import { LeadAvatar } from "../../../_components/LeadCard";
+import { ActionLink, CopyButton, DetailRow, NotesPanel } from "../../../_components/detail";
 import {
   Button,
   ConfirmDialog,
@@ -27,7 +27,6 @@ import {
   fontDisplay,
   fontMono,
   fontSans,
-  inputCls,
   Skeleton,
   STATUS_DOT,
   StatusBadge,
@@ -210,90 +209,14 @@ function LeadDetail({ lead, onChange }: { lead: Lead; onChange: (lead: Lead) => 
 
       <div className="space-y-5">
         <StatusPicker lead={lead} onChange={onChange} />
-        <NotesPanel lead={lead} onChange={onChange} />
+        <NotesPanel
+          notes={lead.notes}
+          endpoint={`/api/admin/leads/${encodeURIComponent(lead.id)}`}
+          placeholder="Call summary, next steps, budget…"
+          onUpdated={(res: { lead: Lead }) => onChange(res.lead)}
+        />
         <DangerZone lead={lead} />
       </div>
-    </div>
-  );
-}
-
-function ActionLink({
-  href,
-  icon,
-  label,
-  external,
-  primary,
-}: {
-  href: string;
-  icon: ReactNode;
-  label: string;
-  external?: boolean;
-  primary?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-      className={cn(
-        fontSans,
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors",
-        primary
-          ? "bg-white text-black hover:bg-white/90"
-          : "border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08]"
-      )}
-    >
-      <span aria-hidden>{icon}</span>
-      {label}
-    </a>
-  );
-}
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Fallback for browsers/contexts without the async clipboard API.
-      const el = document.createElement("textarea");
-      el.value = value;
-      el.setAttribute("readonly", "");
-      el.style.position = "fixed";
-      el.style.opacity = "0";
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      el.remove();
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className={cn(
-        fontSans,
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.08]"
-      )}
-    >
-      {copied ? (
-        <Check className="size-4 text-emerald-300" aria-hidden />
-      ) : (
-        <Copy className="size-4" aria-hidden />
-      )}
-      <span aria-live="polite">{copied ? "Copied" : label}</span>
-    </button>
-  );
-}
-
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 border-b border-white/[0.06] px-5 py-3 last:border-0 md:grid-cols-[10rem_minmax(0,1fr)] md:px-7">
-      <dt className="font-semibold text-white/45">{label}</dt>
-      <dd className="min-w-0 break-words text-white">{children}</dd>
     </div>
   );
 }
@@ -357,131 +280,6 @@ function StatusPicker({ lead, onChange }: { lead: Lead; onChange: (lead: Lead) =
           {error}
         </p>
       )}
-    </Card>
-  );
-}
-
-function NotesPanel({ lead, onChange }: { lead: Lead; onChange: (lead: Lead) => void }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
-  const [removing, setRemoving] = useState(false);
-  const [removeError, setRemoveError] = useState("");
-  const [error, setError] = useState("");
-  const notes = [...lead.notes].reverse();
-  const endpoint = `/api/admin/leads/${encodeURIComponent(lead.id)}`;
-
-  async function addNote(e: FormEvent) {
-    e.preventDefault();
-    const note = text.trim();
-    if (!note || saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      const res = await adminFetch<{ lead: Lead }>(endpoint, {
-        method: "PATCH",
-        body: JSON.stringify({ note }),
-      });
-      onChange(res.lead);
-      setText("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add note.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function removeNote() {
-    if (!pendingRemoveId) return;
-    setRemoving(true);
-    setRemoveError("");
-    try {
-      const res = await adminFetch<{ lead: Lead }>(endpoint, {
-        method: "PATCH",
-        body: JSON.stringify({ removeNoteId: pendingRemoveId }),
-      });
-      onChange(res.lead);
-      setPendingRemoveId(null);
-    } catch (err) {
-      setRemoveError(err instanceof Error ? err.message : "Failed to delete note.");
-    } finally {
-      setRemoving(false);
-    }
-  }
-
-  return (
-    <Card className="p-5">
-      <Eyebrow>Notes</Eyebrow>
-      <form onSubmit={addNote} className="mt-3 space-y-2">
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={3}
-          maxLength={NOTE_MAX_LENGTH}
-          placeholder="Call summary, next steps, budget…"
-          aria-label="New note"
-          className={cn(inputCls, "resize-none")}
-        />
-        <div className="flex items-center justify-between">
-          <span className={cn(fontMono, "text-[10px] text-white/30")}>
-            {text.length}/{NOTE_MAX_LENGTH}
-          </span>
-          <Button type="submit" variant="primary" loading={saving} disabled={!text.trim()}>
-            Add note
-          </Button>
-        </div>
-      </form>
-
-      {error && (
-        <p role="alert" className={cn(fontMono, "mt-3 text-xs text-red-400")}>
-          {error}
-        </p>
-      )}
-
-      {notes.length > 0 && (
-        <ol className="mt-5 space-y-3 border-t border-white/[0.06] pt-4">
-          {notes.map((note) => (
-            <li
-              key={note.id}
-              className="group rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"
-            >
-              <p className={cn(fontSans, "text-sm break-words whitespace-pre-wrap text-white/85")}>
-                {note.text}
-              </p>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span
-                  className={cn(fontMono, "text-[10px] text-white/35")}
-                  title={formatDateTime(note.createdAt)}
-                >
-                  {note.author} · {timeAgo(note.createdAt)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRemoveError("");
-                    setPendingRemoveId(note.id);
-                  }}
-                  className="rounded-lg p-1.5 text-white/30 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
-                  aria-label="Delete note"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <ConfirmDialog
-        open={pendingRemoveId !== null}
-        title="Delete this note?"
-        confirmLabel="Delete"
-        destructive
-        loading={removing}
-        error={removeError}
-        onConfirm={removeNote}
-        onCancel={() => setPendingRemoveId(null)}
-      />
     </Card>
   );
 }
