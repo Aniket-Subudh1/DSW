@@ -160,3 +160,43 @@ Deploy easily on [Vercel](https://vercel.com):
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
 
 Or follow [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for other platforms.
+
+## 📥 Leads Dashboard (`/admin`)
+
+A private, installable dashboard for managing enquiries from `/contact` and `/startup`.
+Leads are read from the existing `submissions` collection in MongoDB.
+
+### Setup
+
+1. Generate the admin credentials (you'll be prompted for a password, min. 12 characters):
+
+   ```bash
+   npm run admin:hash-password
+   ```
+
+2. Add the printed values, plus the optional display name, to `.env.local` **and** your hosting provider:
+
+   ```bash
+   ADMIN_PASSWORD_HASH=scrypt:...   # from step 1
+   ADMIN_SESSION_SECRET=...         # from step 1 (min. 32 chars)
+   ADMIN_NAME=Swagat                # optional — shown as the author of notes
+   ```
+
+3. Sign in at `/admin/login`.
+
+### Features
+
+- **Overview**: totals, leads awaiting reply, a 30-day trend and a pipeline breakdown
+- **Leads**: search, status chips, filters (type, revenue, stage, date range), pagination and CSV export
+- **Lead detail**: one-tap Email, Call, WhatsApp and LinkedIn actions, a status pipeline
+  (New → Contacted → Qualified → Proposal → Won/Lost), notes and delete
+- **Installable app**: go to Settings → _Install the app_ (on iOS: Safari → Share → Add to Home Screen)
+
+### Security notes
+
+- `proxy.ts` guards `/admin/*` and `/api/admin/*`, and every admin API handler re-checks the session.
+- Sessions are HMAC-signed, `httpOnly`, `SameSite=Lax` cookies valid for 7 days. Mutating requests
+  must also send a same-origin `Origin` header.
+- Login attempts and contact submissions are rate-limited per IP. This is in-memory, so the limit
+  applies per server instance.
+- Rotating `ADMIN_SESSION_SECRET` signs everyone out.
