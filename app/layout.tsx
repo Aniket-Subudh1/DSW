@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, MuseoModerno } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
 import { absoluteUrl, getBaseUrl, SITE_CONFIG } from "@/lib/seo";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Tracker from "@/app/components/analytics/Tracker";
+import { CONTACT_EMAIL } from "@/lib/company";
+import { PRODUCTS } from "@/lib/products";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -92,21 +94,25 @@ export const viewport: Viewport = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: SITE_CONFIG.legalName,
+  name: SITE_CONFIG.name,
+  legalName: SITE_CONFIG.legalName,
+  description: SITE_CONFIG.description,
   url: baseUrl,
   logo: absoluteUrl("/logo/logo-v2.png"),
-  email: "hello@devsomeware.com",
-  sameAs: [
-    "https://www.linkedin.com/company/devsomeware",
-  ],
+  email: CONTACT_EMAIL,
+  address: { "@type": "PostalAddress", addressCountry: "IN" },
+  sameAs: ["https://www.linkedin.com/company/devsomeware"],
+  // The products the company owns; each has its own page and its own site.
+  brand: PRODUCTS.map((product) => ({ "@type": "Brand", name: product.name, url: product.url })),
 };
 
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_CONFIG.name,
+  alternateName: [SITE_CONFIG.legalName, "devsomeware.com"],
   url: baseUrl,
-  inLanguage: "en",
+  inLanguage: "en-IN",
 };
 
 export default function RootLayout({
@@ -115,15 +121,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${museoModerno.variable} antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${museoModerno.variable} antialiased`}
+      >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
+          }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
+          }}
         />
         <Analytics />
         <SpeedInsights />

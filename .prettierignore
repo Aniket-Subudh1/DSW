@@ -18,3 +18,6 @@ dist/
 coverage/
 *.log
 .env*.local
+
+# Static assets (images, Lottie JSON): not source code
+public/

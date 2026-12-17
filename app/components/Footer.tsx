@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
@@ -9,10 +9,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const navLinks = [
-  { label: "Work", href: "/work" },
-  { label: "Services", href: "/services" },
+  { label: "Products", href: "/products" },
+  { label: "Partners", href: "/partners" },
   { label: "About Us", href: "/about" },
-  { label: "Hiring", href: "/hire" },
+  { label: "Careers", href: "/hire" },
+  { label: "Work with us", href: "/services" },
   { label: "Contact Us", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
@@ -67,9 +68,7 @@ export default function Footer() {
     const fitWordmark = () => {
       const style = getComputedStyle(wordmark);
       const availableWidth =
-        wordmark.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight);
+        wordmark.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       if (!availableWidth) return;
 
       wordmarkText.style.fontSize = "240px";
@@ -122,17 +121,17 @@ export default function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative w-full bg-black overflow-hidden"
+      className="relative w-full overflow-hidden bg-black"
       aria-label="Site footer"
     >
       {/* Noise texture */}
       <div
-        className="absolute inset-0 pointer-events-none z-10 bg-[url('/assets/noise.png')] bg-repeat bg-size-[200px_200px] opacity-[0.06] mix-blend-soft-light"
+        className="pointer-events-none absolute inset-0 z-10 bg-[url('/assets/noise.png')] bg-size-[200px_200px] bg-repeat opacity-[0.06] mix-blend-soft-light"
         aria-hidden="true"
       />
       {/* Ambient radial glow */}
       <div
-        className="absolute inset-0 pointer-events-none z-10"
+        className="pointer-events-none absolute inset-0 z-10"
         aria-hidden="true"
         style={{
           background:
@@ -143,12 +142,11 @@ export default function Footer() {
       <div className="relative z-20 w-full">
         <span
           ref={rule1Ref}
-          className="block w-full h-px"
+          className="block h-px w-full"
           aria-hidden="true"
           style={{
             background:
               "linear-gradient(to right, transparent, rgba(255,255,255,0.10) 25%, rgba(255,255,255,0.10) 75%, transparent)",
-            transform: "scaleX(0)",
             transformOrigin: "left",
           }}
         />
@@ -156,41 +154,35 @@ export default function Footer() {
         {/* TOP BAR: logo + nav */}
         <div
           ref={topBarRef}
-          className="w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-20 py-6 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-5 sm:gap-0"
-          style={{ opacity: 0 }}
+          className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-5 px-6 py-6 sm:flex-row sm:justify-between sm:gap-0 sm:px-10 lg:px-20"
         >
           <div className="flex items-center gap-2.5">
             <div
-              className="relative w-5 h-5 shrink-0"
+              className="relative h-5 w-5 shrink-0"
               style={{ filter: "url(#footer-logo-grain)" }}
             >
-              <Image
-                src="/logo/d.png"
-                alt="Devsomeware logo"
-                fill
-                className="object-contain"
-              />
+              <Image src="/logo/d.png" alt="" fill className="object-contain" />
             </div>
             <span
-              className="font-(family-name:--font-museo-moderno) text-white/80 font-bold text-sm"
+              className="font-(family-name:--font-museo-moderno) text-sm font-bold text-white/80"
               style={{ letterSpacing: "0.06em" }}
             >
               DEVSOMEWARE
             </span>
             {/* live status dot */}
-            <span className="relative flex h-1.5 w-1.5 ml-0.5" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/30" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white/50" />
+            <span className="relative ml-0.5 flex h-1.5 w-1.5" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/30" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white/50" />
             </span>
           </div>
 
           <nav aria-label="Footer navigation">
-            <ul className="flex flex-wrap justify-center sm:justify-start items-center gap-x-6 sm:gap-x-8 gap-y-3 sm:gap-y-0">
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-start sm:gap-x-8 sm:gap-y-0">
               {navLinks.map(({ label, href }) => (
                 <li key={label}>
                   <Link
                     href={href}
-                    className="relative text-white/38 text-[12px] sm:text-[13px] hover:text-white/70 transition-colors duration-200 tracking-wide group"
+                    className="group relative text-[12px] tracking-wide text-white/38 transition-colors duration-200 hover:text-white/70 sm:text-[13px]"
                   >
                     {label}
                     <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-white/35 transition-all duration-300 group-hover:w-full" />
@@ -203,12 +195,11 @@ export default function Footer() {
 
         <span
           ref={rule2Ref}
-          className="block w-full h-px"
+          className="block h-px w-full"
           aria-hidden="true"
           style={{
             background:
               "linear-gradient(to right, transparent, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 75%, transparent)",
-            transform: "scaleX(0)",
             transformOrigin: "left",
           }}
         />
@@ -216,11 +207,10 @@ export default function Footer() {
         {/* BOTTOM BAR: copyright + socials */}
         <div
           ref={bottomBarRef}
-          className="w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-20 py-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3 sm:gap-0"
-          style={{ opacity: 0 }}
+          className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-3 px-6 py-5 sm:flex-row sm:justify-between sm:gap-0 sm:px-10 lg:px-20"
         >
-          <span className="text-white/28 text-[12px] sm:text-xs tracking-wide">
-            © 2026 Devsomeware Pvt Ltd. All Rights Reserved.
+          <span className="text-[12px] tracking-wide text-white/28 sm:text-xs">
+            © {new Date().getFullYear()} DevSomeware Private Limited. All rights reserved.
           </span>
 
           <ul className="flex items-center gap-3" aria-label="Social links">
@@ -231,7 +221,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/32 hover:text-white/80 hover:border-white/30 hover:bg-white/8 hover:scale-110 transition-all duration-200"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/32 transition-all duration-200 hover:scale-110 hover:border-white/30 hover:bg-white/8 hover:text-white/80"
                 >
                   <Icon />
                 </a>
@@ -244,10 +234,9 @@ export default function Footer() {
       {/* WORDMARK */}
       <div
         ref={wordmarkRef}
-        className="relative z-20 w-full px-2 sm:px-3 pb-8 select-none pointer-events-none"
+        className="pointer-events-none relative z-20 w-full px-2 pb-8 select-none sm:px-3"
         aria-hidden="true"
         style={{
-          opacity: 0,
           overflow: "hidden",
           WebkitMaskImage:
             "linear-gradient(to bottom, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.42) 34%, rgba(0,0,0,0.92) 76%, rgba(0,0,0,0) 100%)",
@@ -257,7 +246,7 @@ export default function Footer() {
       >
         <p
           ref={wordmarkTextRef}
-          className="mx-auto w-max font-(family-name:--font-museo-moderno) leading-[0.88] whitespace-nowrap text-center"
+          className="mx-auto w-max text-center font-(family-name:--font-museo-moderno) leading-[0.88] whitespace-nowrap"
           style={{
             fontSize: "240px",
             letterSpacing: "-0.02em",
@@ -278,10 +267,16 @@ export default function Footer() {
         </p>
       </div>
 
-      <svg className="absolute w-0 h-0" aria-hidden="true">
+      <svg className="absolute h-0 w-0" aria-hidden="true">
         <defs>
           <filter id="footer-logo-grain" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise" />
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.65"
+              numOctaves="3"
+              stitchTiles="stitch"
+              result="noise"
+            />
             <feColorMatrix in="noise" type="saturate" values="0" result="grayNoise" />
             <feComposite in="grayNoise" in2="SourceGraphic" operator="in" result="clippedNoise" />
             <feBlend in="SourceGraphic" in2="clippedNoise" mode="soft-light" result="blended" />

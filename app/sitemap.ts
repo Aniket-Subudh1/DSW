@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { listOpenJobs } from "@/lib/hiring/jobs-repository";
+import { PRODUCTS } from "@/lib/products";
 import { getBaseUrl } from "@/lib/seo";
 
 // Job URLs come from the database, so build the sitemap per request (no DB access at build time).
@@ -15,14 +16,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: number;
   }> = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/products", changeFrequency: "weekly", priority: 0.9 },
+    ...PRODUCTS.map((product) => ({
+      path: `/products/${product.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
+    { path: "/partners", changeFrequency: "monthly", priority: 0.7 },
     { path: "/about", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/services", changeFrequency: "weekly", priority: 0.9 },
-    { path: "/work", changeFrequency: "weekly", priority: 0.8 },
-    { path: "/startup", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/services", changeFrequency: "monthly", priority: 0.6 },
     { path: "/hire", changeFrequency: "weekly", priority: 0.7 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
     { path: "/privacy", changeFrequency: "yearly", priority: 0.4 },
     { path: "/terms", changeFrequency: "yearly", priority: 0.4 },
+    { path: "/refund", changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const entries: MetadataRoute.Sitemap = routes.map((route) => ({
