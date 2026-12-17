@@ -3,22 +3,20 @@ import type { Metadata } from "next";
 const FALLBACK_SITE_URL = "https://www.devsomeware.com";
 
 export const SITE_CONFIG = {
-  name: "Devsomeware",
-  legalName: "Devsomeware Private Limited",
-  title: "Devsomeware | Software Development Company for Startups & Businesses",
+  name: "DevSomeware",
+  legalName: "DevSomeware Private Limited",
+  title: "DevSomeware | A product company from India",
   description:
-    "Devsomeware builds high-performance websites, SaaS products, MVPs, internal tools, and growth-focused software for startups and companies.",
-  locale: "en_US",
-  twitterHandle: "@devsomeware",
+    "DevSomeware builds and runs its own software products: Evensquare for shared expenses, Aaksharkul for learning, PG Master for hostels and QwikTest for online exams.",
+  locale: "en_IN",
+  twitterHandle: "@DevSomware",
   keywords: [
-    "software development company",
-    "next.js development",
-    "startup MVP development",
-    "custom web app development",
-    "enterprise software solutions",
-    "SEO services",
-    "internal tools development",
-    "Devsomeware",
+    "DevSomeware",
+    "software product company India",
+    "Evensquare",
+    "Aaksharkul",
+    "PG Master",
+    "QwikTest",
   ],
 };
 

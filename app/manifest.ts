@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Devsomeware",
-    short_name: "Devsomeware",
+    name: "DevSomeware",
+    short_name: "DevSomeware",
     description:
-      "Devsomeware builds high-performance websites, SaaS products, MVPs, and enterprise software.",
+      "DevSomeware builds and runs its own software products: Evensquare, Aaksharkul, PG Master and QwikTest.",
     start_url: "/",
     display: "standalone",
     background_color: "#050505",
